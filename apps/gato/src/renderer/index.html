@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:;"
+    />
+    <title></title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="widget-root" class="widget-root">
+      <div id="svg-stage" class="svg-stage"></div>
+
+      <!-- Mini AMOLED CRT Display (mapped to SVG x=94..166, y=8..82 scaled to 144x108) -->
+      <section
+        id="crt-screen"
+        class="crt-screen"
+        aria-live="polite"
+        title="Hover or click to open Gato controls"
+      >
+        <!-- State 1: Setup (compact glance; hover/click opens roomy flyout) -->
+        <div id="view-setup" class="screen-view is-active">
+          <div class="mini-setup-min">
+            <span id="mini-minutes" class="mini-minutes">25</span>
+            <span class="mini-min-unit">m</span>
+          </div>
+          <div id="mini-setup-task" class="mini-task"></div>
+          <div class="mini-pill">START</div>
+        </div>
+
+        <!-- State 2: Timer (distraction-free bold countdown) -->
+        <div id="view-timer" class="screen-view">
+          <span id="countdown-text" class="countdown-text">25:00</span>
+          <div id="paused-badge" class="paused-badge" hidden>PAUSED</div>
+        </div>
+
+        <!-- State 3: Alarm -->
+        <div id="view-alarm" class="screen-view">
+          <div class="alarm-title">TIME UP</div>
+          <div class="alarm-sub">00:00</div>
+        </div>
+
+        <!-- State 4: Log Prompt -->
+        <div id="view-log" class="screen-view">
+          <div id="log-status" class="log-status">DONE</div>
+          <div class="mini-pill">LOG</div>
+        </div>
+
+        <div id="crt-progress" class="crt-progress" hidden>
+          <div id="crt-progress-fill" class="crt-progress-fill"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="timer-logic.js"></script>
+    <script src="audio.js"></script>
+    <script src="cat-crt-svg.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

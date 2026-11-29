@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:;"
+    />
+    <title></title>
+    <link rel="stylesheet" href="flyout.css" />
+  </head>
+  <body>
+    <main id="flyout-root" class="flyout-root" aria-live="polite">
+      <header class="flyout-header">
+        <span class="flyout-brand">GATO'S LOCK-IN TIMER</span>
+        <div class="header-actions">
+          <button
+            id="mute-btn"
+            class="icon-btn"
+            type="button"
+            title="Mute alarm sound"
+            aria-label="Mute alarm sound"
+            aria-pressed="false"
+          >
+            <svg class="icon-sound" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
+              <path
+                d="M2 6h3l4-3v10L5 10H2V6z"
+                fill="currentColor"
+              />
+              <path
+                class="sound-waves"
+                d="M11 5.2a3.8 3.8 0 0 1 0 5.6M13 3.4a6.2 6.2 0 0 1 0 9.2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+              <path
+                class="sound-mute-x"
+                d="M11 6l3.5 4M14.5 6L11 10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+          <button id="close-btn" class="icon-btn" type="button" title="Close (Esc)" aria-label="Close">✕</button>
+        </div>
+      </header>
+
+      <!-- State 1: Setup -->
+      <form id="flyout-setup" class="flyout-view is-active" autocomplete="off">
+        <div class="preset-row" role="group" aria-label="Quick duration presets">
+          <button class="preset-btn" type="button" data-min="15">15m</button>
+          <button class="preset-btn" type="button" data-min="25">25m</button>
+          <button class="preset-btn" type="button" data-min="45">45m</button>
+          <button class="preset-btn" type="button" data-min="60">60m</button>
+        </div>
+
+        <div class="setup-min-row">
+          <input
+            id="minutes-input"
+            class="sleek-input minutes-input"
+            type="number"
+            min="1"
+            max="180"
+            value="25"
+            aria-label="Pomodoro minutes"
+          />
+          <span class="min-label">min</span>
+        </div>
+
+        <input
+          id="task-input"
+          class="sleek-input task-input"
+          type="text"
+          maxlength="24"
+          placeholder="What are you locking in on?"
+          aria-label="Optional task label"
+        />
+
+        <button id="start-btn" class="sleek-btn primary-btn full-btn" type="submit">
+          Start Focus
+        </button>
+      </form>
+
+      <!-- State 2: Timer -->
+      <div id="flyout-timer" class="flyout-view">
+        <div id="timer-task" class="timer-task">Focus Session</div>
+        <div id="timer-countdown" class="timer-countdown">25:00</div>
+        <div id="timer-badge" class="timer-badge">RUNNING</div>
+        <div class="action-row">
+          <button id="pause-btn" class="sleek-btn primary-btn" type="button">Pause</button>
+          <button id="abandon-btn" class="sleek-btn secondary-btn" type="button">End &amp; Log</button>
+        </div>
+      </div>
+
+      <!-- State 3: Alarm -->
+      <div id="flyout-alarm" class="flyout-view">
+        <div class="alarm-title">TIME UP</div>
+        <div class="alarm-sub">00:00</div>
+        <button id="alarm-ack-btn" class="sleek-btn primary-btn full-btn" type="button">
+          Continue to Log
+        </button>
+      </div>
+
+      <!-- State 4: Log Prompt -->
+      <div id="flyout-log" class="flyout-view">
+        <div id="log-status" class="log-status">COMPLETED</div>
+        <div id="log-meta" class="log-meta">25m · 25:00</div>
+        <div id="log-task" class="log-task">(no label)</div>
+        <button
+          id="log-target"
+          class="log-target-btn"
+          type="button"
+          title="Click to choose Obsidian log destination"
+        >
+          Obsidian Log: Not Set
+        </button>
+        <div class="action-row">
+          <button id="log-btn" class="sleek-btn primary-btn" type="button">Log</button>
+          <button id="skip-btn" class="sleek-btn secondary-btn" type="button">Skip</button>
+        </div>
+        <div id="log-error" class="log-error" hidden></div>
+      </div>
+    </main>
+
+    <script src="timer-logic.js"></script>
+    <script src="flyout.js"></script>
+  </body>
+</html>

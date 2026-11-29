@@ -1,0 +1,13 @@
+{
+  "name": "productivity-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimalist pixel-art desktop productivity widgets connected to Obsidian",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "start:gato": "npm --workspace=apps/gato start",
+    "test:gato": "npm --workspace=apps/gato test"
+  }
+}
