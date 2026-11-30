@@ -5,7 +5,8 @@
   font-style: normal;
 }
 
-:root {
+:root,
+html[data-theme="ginger"] {
   --bg: #000000;
   --surface: #0a0a0a;
   --border: rgba(255, 255, 255, 0.18);
@@ -16,7 +17,53 @@
   --muted: #8e8e93;
   --amber: #ffb84d;
   --mint: #86efac;
+  --mint-glow: rgba(134, 239, 172, 0.22);
   --danger: #ff7b72;
+  --crt-light: #e3d6af;
+  --crt-hi: #f0e7ca;
+  --crt-mid: #b8a77d;
+  --crt-dark: #6e6045;
+  --crt-rear: #968766;
+  --desk-top: #7d482d;
+  --desk-hi: #96593a;
+  --desk-grain: #6c3b23;
+  --desk-dark: #5b301b;
+  --desk-front: #4d2817;
+  --desk-front-hi: #663822;
+}
+
+html[data-theme="classic"] {
+  --orange: #e05a52;
+  --orange-bright: #ff8080;
+  --orange-glow: rgba(224, 90, 82, 0.25);
+  --crt-light: #f0e4d2;
+  --crt-hi: #faf3e8;
+  --crt-mid: #c1443c;
+  --crt-dark: #7a2620;
+  --crt-rear: #9e352e;
+  --desk-top: #5e3828;
+  --desk-hi: #734734;
+  --desk-grain: #4d2c1e;
+  --desk-dark: #422519;
+  --desk-front: #361d13;
+  --desk-front-hi: #4f2d1f;
+}
+
+html[data-theme="midnight"] {
+  --orange: #f59342;
+  --orange-bright: #ffab61;
+  --orange-glow: rgba(245, 147, 66, 0.28);
+  --crt-light: #3b3b42;
+  --crt-hi: #55555f;
+  --crt-mid: #232328;
+  --crt-dark: #141418;
+  --crt-rear: #1b1b20;
+  --desk-top: #26262c;
+  --desk-hi: #32323a;
+  --desk-grain: #1e1e23;
+  --desk-dark: #19191e;
+  --desk-front: #121216;
+  --desk-front-hi: #2a2a32;
 }
 
 * {
@@ -267,4 +314,44 @@ body {
 
 .log-status.is-abandoned {
   color: var(--danger);
+}
+
+.gato-svg.is-break .gato-tail {
+  animation: tail-sway 2.8s steps(2, end) infinite;
+}
+
+.mini-today-badge {
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--orange-bright);
+  opacity: 0.9;
+}
+
+.break-badge {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: var(--mint);
+  border: 1px solid rgba(134, 239, 172, 0.4);
+  background: rgba(134, 239, 172, 0.12);
+}
+
+.crt-screen.is-break .crt-progress-fill {
+  background: var(--mint);
+}
+
+.crt-screen.is-break.is-alarm {
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+
+.crt-screen.is-break .alarm-title {
+  color: var(--mint);
+}
+
+[hidden] {
+  display: none !important;
 }

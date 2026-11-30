@@ -60,19 +60,19 @@
     const HP_SPEC = '#b4bf96';
     const HP_METAL = '#8a8d86';
 
-    const CRT_LIGHT = '#e3d6af';
-    const CRT_HI = '#f0e7ca';
-    const CRT_MID = '#b8a77d';
-    const CRT_DARK = '#6e6045';
-    const CRT_REAR = '#968766';
+    const CRT_LIGHT = 'var(--crt-light, #e3d6af)';
+    const CRT_HI = 'var(--crt-hi, #f0e7ca)';
+    const CRT_MID = 'var(--crt-mid, #b8a77d)';
+    const CRT_DARK = 'var(--crt-dark, #6e6045)';
+    const CRT_REAR = 'var(--crt-rear, #968766)';
     const CRT_GLASS = '#000000';
 
-    const DESK_TOP = '#7d482d';
-    const DESK_HI = '#96593a';
-    const DESK_GRAIN = '#6c3b23';
-    const DESK_DARK = '#5b301b';
-    const DESK_FRONT = '#4d2817';
-    const DESK_FRONT_HI = '#663822';
+    const DESK_TOP = 'var(--desk-top, #7d482d)';
+    const DESK_HI = 'var(--desk-hi, #96593a)';
+    const DESK_GRAIN = 'var(--desk-grain, #6c3b23)';
+    const DESK_DARK = 'var(--desk-dark, #5b301b)';
+    const DESK_FRONT = 'var(--desk-front, #4d2817)';
+    const DESK_FRONT_HI = 'var(--desk-front-hi, #663822)';
 
     // 1. Soft stepped drop shadow under angled desk
     addBlocks(svg, [
@@ -584,8 +584,9 @@
       svg,
       alarmOverlay,
       setWedgeFraction() {},
-      setMood(state, isPaused = false) {
-        svg.classList.toggle('is-focusing', state === 'timer' && !isPaused);
+      setMood(state, isPaused = false, isBreak = false) {
+        svg.classList.toggle('is-focusing', state === 'timer' && !isPaused && !isBreak);
+        svg.classList.toggle('is-break', state === 'timer' && !isPaused && Boolean(isBreak));
         svg.classList.toggle('is-paused', state === 'timer' && Boolean(isPaused));
         svg.classList.toggle('is-alarm', state === 'alarm');
       },

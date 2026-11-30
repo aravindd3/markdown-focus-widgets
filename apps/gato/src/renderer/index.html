@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="ginger">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -18,10 +18,11 @@
         id="crt-screen"
         class="crt-screen"
         aria-live="polite"
-        title="Hover or click to open Gato controls"
+        title="Hover or click to open Gatodoro controls"
       >
         <!-- State 1: Setup (compact glance; hover/click opens roomy flyout) -->
         <div id="view-setup" class="screen-view is-active">
+          <div id="mini-today-badge" class="mini-today-badge" hidden>×0</div>
           <div class="mini-setup-min">
             <span id="mini-minutes" class="mini-minutes">25</span>
             <span class="mini-min-unit">m</span>
@@ -32,13 +33,14 @@
 
         <!-- State 2: Timer (distraction-free bold countdown) -->
         <div id="view-timer" class="screen-view">
+          <div id="timer-mode-badge" class="break-badge" hidden>BREAK</div>
           <span id="countdown-text" class="countdown-text">25:00</span>
           <div id="paused-badge" class="paused-badge" hidden>PAUSED</div>
         </div>
 
         <!-- State 3: Alarm -->
         <div id="view-alarm" class="screen-view">
-          <div class="alarm-title">TIME UP</div>
+          <div id="alarm-title" class="alarm-title">TIME UP</div>
           <div class="alarm-sub">00:00</div>
         </div>
 

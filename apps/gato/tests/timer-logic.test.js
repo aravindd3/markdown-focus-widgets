@@ -18,9 +18,10 @@ test('clampMinutes constrains values to 1..180 and defaults invalid input to 25'
   assert.equal(clampMinutes('abc'), 25);
 });
 
-test('sanitizeTaskInput trims and caps at 24 characters', () => {
+test('sanitizeTaskInput trims and caps at 80 characters', () => {
   assert.equal(sanitizeTaskInput('  study compilers  '), 'study compilers');
-  assert.equal(sanitizeTaskInput('123456789012345678901234567890'), '123456789012345678901234');
+  const longText = 'a'.repeat(100);
+  assert.equal(sanitizeTaskInput(longText), 'a'.repeat(80));
 });
 
 test('wall-clock countdown and pause/resume track elapsed time without drift', () => {
@@ -52,4 +53,30 @@ test('wall-clock countdown and pause/resume track elapsed time without drift', (
   assert.equal(progress.isComplete, true);
   assert.equal(formatMMSS(progress.remainingMs), '00:00');
   assert.equal(progress.fraction, 1);
+});
+
+test('createSession preserves linkedTask for focus mode and clears it for break mode', () => {
+  const focus = createSession(25, 'Write bridge tests for Typewriter & Gato', 5000, {
+    mode: 'focus',
+    linkedTask: {
+      planPath: 'C:\\Plans\\today.md',
+      taskIndex: 2,
+      fullText: 'Write bridge tests for Typewriter & Gato'
+    }
+  });
+  assert.equal(focus.mode, 'focus');
+  assert.equal(focus.task, 'Write bridge tests for Typewriter & Gato');
+  assert.deepEqual(focus.linkedTask, {
+    planPath: 'C:\\Plans\\today.md',
+    taskIndex: 2,
+    fullText: 'Write bridge tests for Typewriter & Gato'
+  });
+
+  const brk = createSession(5, 'ignored task', 5000, {
+    mode: 'break',
+    linkedTask: { planPath: 'C:\\Plans\\today.md', taskIndex: 2, fullText: 'x' }
+  });
+  assert.equal(brk.mode, 'break');
+  assert.equal(brk.task, 'Break');
+  assert.equal(brk.linkedTask, null);
 });

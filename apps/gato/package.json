@@ -1,7 +1,9 @@
 {
   "name": "gato",
+  "productName": "Gatodoro",
   "version": "1.0.0",
-  "description": "Gato — Pixel-art Cat & CRT Pomodoro timer widget for Obsidian",
+  "description": "Gatodoro (gato + pomodoro) — Pixel-art Cat & CRT Pomodoro timer widget for Obsidian",
+  "author": "Gatodoro & Typewriter",
   "main": "src/main/index.js",
   "scripts": {
     "start": "electron .",
@@ -9,5 +11,29 @@
   },
   "devDependencies": {
     "electron": "^45.5.0"
+  },
+  "build": {
+    "appId": "com.productivity.gatodoro",
+    "productName": "Gatodoro",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
   }
 }

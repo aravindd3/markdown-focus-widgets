@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="ginger">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -12,7 +12,19 @@
   <body>
     <main id="flyout-root" class="flyout-root" aria-live="polite">
       <header class="flyout-header">
-        <span class="flyout-brand">GATO'S LOCK-IN TIMER</span>
+        <div class="brand-group">
+          <button
+            id="brand-lore-btn"
+            class="flyout-brand-btn"
+            type="button"
+            title="Why Gatodoro?"
+            aria-expanded="false"
+            aria-controls="lore-popover"
+          >
+            GATODORO
+          </button>
+          <span id="today-pill" class="today-pill" title="Completed focus sessions today" hidden>×0</span>
+        </div>
         <div class="header-actions">
           <button
             id="mute-btn"
@@ -23,10 +35,7 @@
             aria-pressed="false"
           >
             <svg class="icon-sound" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
-              <path
-                d="M2 6h3l4-3v10L5 10H2V6z"
-                fill="currentColor"
-              />
+              <path d="M2 6h3l4-3v10L5 10H2V6z" fill="currentColor" />
               <path
                 class="sound-waves"
                 d="M11 5.2a3.8 3.8 0 0 1 0 5.6M13 3.4a6.2 6.2 0 0 1 0 9.2"
@@ -49,41 +58,112 @@
         </div>
       </header>
 
-      <!-- State 1: Setup -->
-      <form id="flyout-setup" class="flyout-view is-active" autocomplete="off">
-        <div class="preset-row" role="group" aria-label="Quick duration presets">
-          <button class="preset-btn" type="button" data-min="15">15m</button>
-          <button class="preset-btn" type="button" data-min="25">25m</button>
-          <button class="preset-btn" type="button" data-min="45">45m</button>
-          <button class="preset-btn" type="button" data-min="60">60m</button>
+      <!-- State 1: Setup (Focus / Need a break? Interactive Tab) -->
+      <div id="flyout-setup" class="flyout-view is-active">
+        <div id="mode-switch" class="mode-switch" role="tablist" aria-label="Session mode">
+          <span class="mode-slider" aria-hidden="true"></span>
+          <button
+            id="tab-focus"
+            class="mode-tab is-active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+          >
+            Focus
+          </button>
+          <button
+            id="tab-break"
+            class="mode-tab is-break-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            Need a break?
+          </button>
         </div>
 
-        <div class="setup-min-row">
+        <!-- Focus Setup Sub-panel -->
+        <form id="focus-setup-form" class="setup-panel is-active" autocomplete="off">
+          <div class="preset-row" role="group" aria-label="Quick duration presets">
+            <button class="preset-btn" type="button" data-min="15">15m</button>
+            <button class="preset-btn" type="button" data-min="25">25m</button>
+            <button class="preset-btn" type="button" data-min="45">45m</button>
+            <button class="preset-btn" type="button" data-min="60">60m</button>
+          </div>
+
+          <div class="setup-min-row">
+            <input
+              id="minutes-input"
+              class="sleek-input minutes-input"
+              type="number"
+              min="1"
+              max="180"
+              value="25"
+              aria-label="Pomodoro minutes"
+            />
+            <span class="min-label">min</span>
+          </div>
+
+          <div id="focus-scrubber" class="scrubber-wrap" aria-label="Adjust focus minutes">
+            <button class="scrubber-nudge" type="button" data-step="-1" title="Decrease 1m" aria-label="Decrease 1 minute">▾</button>
+            <div class="scrubber-track" title="Drag left/right or scroll to adjust">
+              <div class="scrubber-ticks"></div>
+              <div class="scrubber-needle"></div>
+            </div>
+            <button class="scrubber-nudge" type="button" data-step="1" title="Increase 1m" aria-label="Increase 1 minute">▴</button>
+          </div>
+
           <input
-            id="minutes-input"
-            class="sleek-input minutes-input"
-            type="number"
-            min="1"
-            max="180"
-            value="25"
-            aria-label="Pomodoro minutes"
+            id="task-input"
+            class="sleek-input task-input"
+            type="text"
+            maxlength="80"
+            placeholder="What are you working on?"
+            aria-label="Optional task label"
           />
-          <span class="min-label">min</span>
-        </div>
 
-        <input
-          id="task-input"
-          class="sleek-input task-input"
-          type="text"
-          maxlength="24"
-          placeholder="What are you locking in on?"
-          aria-label="Optional task label"
-        />
+          <button id="start-btn" class="sleek-btn primary-btn shimmer-btn full-btn" type="submit">
+            Start Focus
+          </button>
+        </form>
 
-        <button id="start-btn" class="sleek-btn primary-btn full-btn" type="submit">
-          Start Focus
-        </button>
-      </form>
+        <!-- Break Setup Sub-panel ("Need a break?") -->
+        <form id="break-setup-form" class="setup-panel" autocomplete="off">
+          <div class="break-prompt-title">Take a breather ☕</div>
+
+          <div class="preset-row" role="group" aria-label="Quick break presets">
+            <button class="break-preset-btn is-selected" type="button" data-break-min="5">5m</button>
+            <button class="break-preset-btn" type="button" data-break-min="15">15m</button>
+            <button class="break-preset-btn" type="button" data-break-min="30">30m</button>
+          </div>
+
+          <div class="setup-min-row">
+            <input
+              id="break-minutes-input"
+              class="sleek-input break-minutes-input"
+              type="number"
+              min="1"
+              max="180"
+              value="5"
+              aria-label="Break minutes"
+            />
+            <span class="min-label">min break</span>
+          </div>
+
+          <div id="break-scrubber" class="scrubber-wrap is-break" aria-label="Adjust break minutes">
+            <button class="scrubber-nudge" type="button" data-step="-1" title="Decrease 1m" aria-label="Decrease 1 minute">▾</button>
+            <div class="scrubber-track" title="Drag left/right or scroll to adjust">
+              <div class="scrubber-ticks"></div>
+              <div class="scrubber-needle"></div>
+            </div>
+            <button class="scrubber-nudge" type="button" data-step="1" title="Increase 1m" aria-label="Increase 1 minute">▴</button>
+          </div>
+
+          <button id="start-break-btn" class="sleek-btn break-start-btn shimmer-btn full-btn" type="submit">
+            Start Break
+          </button>
+        </form>
+      </div>
 
       <!-- State 2: Timer -->
       <div id="flyout-timer" class="flyout-view">
@@ -91,16 +171,16 @@
         <div id="timer-countdown" class="timer-countdown">25:00</div>
         <div id="timer-badge" class="timer-badge">RUNNING</div>
         <div class="action-row">
-          <button id="pause-btn" class="sleek-btn primary-btn" type="button">Pause</button>
+          <button id="pause-btn" class="sleek-btn primary-btn shimmer-btn" type="button">Pause</button>
           <button id="abandon-btn" class="sleek-btn secondary-btn" type="button">End &amp; Log</button>
         </div>
       </div>
 
       <!-- State 3: Alarm -->
       <div id="flyout-alarm" class="flyout-view">
-        <div class="alarm-title">TIME UP</div>
+        <div id="alarm-title" class="alarm-title">TIME UP</div>
         <div class="alarm-sub">00:00</div>
-        <button id="alarm-ack-btn" class="sleek-btn primary-btn full-btn" type="button">
+        <button id="alarm-ack-btn" class="sleek-btn primary-btn shimmer-btn full-btn" type="button">
           Continue to Log
         </button>
       </div>
@@ -119,14 +199,50 @@
           Obsidian Log: Not Set
         </button>
         <div class="action-row">
-          <button id="log-btn" class="sleek-btn primary-btn" type="button">Log</button>
+          <button id="log-btn" class="sleek-btn primary-btn shimmer-btn" type="button">Log</button>
           <button id="skip-btn" class="sleek-btn secondary-btn" type="button">Skip</button>
         </div>
+        <button id="log-need-break-btn" class="break-btn full-btn" type="button">
+          Need a break? ☕
+        </button>
         <div id="log-error" class="log-error" hidden></div>
+      </div>
+
+      <!-- State 5: Hide/Show Shortcut Recorder -->
+      <div id="flyout-shortcut" class="flyout-view">
+        <div class="shortcut-title">HIDE / SHOW SHORTCUT</div>
+        <div class="shortcut-sub">Press Ctrl or Alt + key</div>
+        <input
+          id="shortcut-capture-input"
+          class="sleek-input shortcut-input"
+          type="text"
+          readonly
+          aria-label="Press shortcut key combination"
+        />
+        <div id="shortcut-error" class="log-error" hidden></div>
+        <div class="action-row">
+          <button id="shortcut-save-btn" class="sleek-btn primary-btn shimmer-btn" type="button">Save</button>
+          <button id="shortcut-cancel-btn" class="sleek-btn secondary-btn" type="button">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Interactive Gatodoro Name Lore Popover -->
+      <div id="lore-popover" class="lore-popover" role="dialog" aria-label="About Gatodoro" hidden>
+        <div class="lore-formula">
+          <span class="lore-word">gato</span>
+          <span class="lore-op">+</span>
+          <span class="lore-word">pomodoro</span>
+          <span class="lore-op">=</span>
+          <span class="lore-result">gatodoro</span>
+        </div>
+        <p class="lore-text">
+          <strong>gato</strong> (cat) + <strong>pomodoro</strong> (tomato timer) — your pixel cat locking in beside you, one session at a time.
+        </p>
       </div>
     </main>
 
     <script src="timer-logic.js"></script>
+    <script src="audio.js"></script>
     <script src="flyout.js"></script>
   </body>
 </html>

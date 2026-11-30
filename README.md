@@ -1,40 +1,78 @@
-# Productivity App (Gato & Typewriter)
+# Gatodoro & Typewriter
 
-Minimalist, always-on-top pixel-art desktop widgets built with Electron and connected directly to **Obsidian** via plain Markdown files.
+Two cozy, always-on-top pixel-art desktop widgets for Windows that sync directly with your **Obsidian** Markdown files — and work together seamlessly.
 
-## Apps
+## Meet the Widgets
 
-1. **`apps/gato` (Gato Pomodoro)** — A compact `144×108 px` transparent desktop widget (`192×144` pixel-art SVG) featuring a ginger pixel cat at a retro 2000s CRT desk with a hover/click AMOLED control flyout. Logs completed and abandoned focus sessions as `#pomodoro` Markdown checklist items into your Obsidian note or Daily Notes folder.
-2. **`apps/typewriter` (Coming in Phase 2)** — A matching retro pixel-art checklist runner synced with your Obsidian Markdown plans.
+* **Gatodoro (`gato + pomodoro`)** — A tiny ginger cat at a retro CRT desk with a Pomodoro & break timer (`5m` / `15m` / custom), daily focus counter, gentle alarm, and automatic `#pomodoro` logging to your Obsidian notes.
+* **Typewriter** — A tactile pixel-art checklist runner that turns any Markdown plan (`.md`) into a focused step-by-step sheet. Check off tasks, edit inline, undo with `Ctrl+Z`, and click the **cat icon** on any task to send it straight to Gatodoro for a timed focus sprint.
 
-## Running on Windows
+Both apps share three synced themes (**Cozy Gato Ginger**, **Classic Red**, and **Midnight AMOLED**), snap magnetically to screen edges, and stay out of your taskbar while giving you quick access from the **Windows System Tray**.
 
-From the repository root:
+---
+
+## Quick Start (Windows)
+
+### Option 1: Install as Desktop Apps (Recommended)
+1. Download **`Gatodoro-and-Typewriter-Setup-1.0.0.exe`** (or the portable **`Gatodoro-and-Typewriter-1.0.0-win-portable.zip`**) from the Releases page — or build it yourself with `npm.cmd run package:win`.
+2. Run the installer (no admin prompt required). It creates Start Menu and Desktop shortcuts for both **Gatodoro** and **Typewriter**.
+3. Open either app:
+   * **Gatodoro** asks where to log your `#pomodoro` sessions (a single `.md` file or your Obsidian Daily Notes folder).
+   * **Typewriter** asks where to keep your plan files (`Documents\Typewriter` or a folder inside your Obsidian vault).
+
+### Useful Shortcuts & Tips
+
+#### Gatodoro
+* **Hover or click the CRT screen** — Open controls for focus timers (`15/25/45/60m` or custom), break timers (`5/15/30m`), task label, and today's Pomodoro count.
+* **Click countdown / `Space`** — Pause or resume.
+* **`Enter`** — Start timer, stop alarm, or log session.
+* **`Ctrl+C`** — Cancel active timer (`Escape` closes controls or skips logging).
+* **`Ctrl+Alt+G`** — Global shortcut to hide or show Gatodoro anytime (customizable).
+* **Right-click widget or System Tray icon** — Switch themes, change Obsidian log target, mute alarm, toggle **Start on Windows login**, reset position, or quit.
+
+#### Typewriter
+* **Load or write a plan** — Drag & drop a `.md` file, paste Markdown (`Ctrl+V`), click `open`, pick from **Recent Plans**, or type tasks directly and press `Ctrl+Enter`.
+* **`Space` / `Enter`** — Check off the current task.
+* **`↑` / `↓` (or `‹` / `›`)** — Skip between incomplete tasks in Focused mode.
+* **`Tab`** — Switch between **Focused** mode and **Full-List** view.
+* **`N` (or `+ add`)** — Add a new task directly to your `.md` file.
+* **Cat button / `F`** — Send the selected task to Gatodoro (`Shift+Click` starts the timer right away).
+* **`Ctrl+Z`** — Undo the last check-off or deleted task.
+* **Two orbs beside the spacebar** — Click either orb to switch themes (automatically syncs with Gatodoro).
+* **`Ctrl+Alt+T`** — Global shortcut to hide or show Typewriter anytime (customizable).
+* **Right-click widget or System Tray icon** — Open/reload plans, switch themes, mute sound effects, toggle **Start on Windows login**, reset position, or quit.
+
+---
+
+## For Developers
+
+### Run from Source (Windows PowerShell)
 
 ```powershell
 npm.cmd install
-npm.cmd --workspace=apps/gato start
+npm.cmd run start:gato
+npm.cmd run start:typewriter
 ```
 
 *(Uses `npm.cmd` so PowerShell script execution policies don't block `npm.ps1`.)*
 
-### Gato Controls
-
-* **First launch:** Choose either a single Obsidian `.md` file or your Obsidian Daily Notes folder (`YYYY-MM-DD.md`).
-* **Hover or click CRT screen:** Open the AMOLED flyout panel for presets (`15/25/45/60m`), custom duration (`1–180m`), task label, alarm mute toggle, and Obsidian log destination.
-* **Right-click anywhere on Gato:** Switch your Obsidian log destination, mute/unmute the alarm sound, reset window position, or quit.
-* **Keyboard & Mouse:**
-  * `Enter` — Start timer / stop alarm / log session
-  * `Click countdown` or `Space` — Pause / resume
-  * `Ctrl+C` — Abandon active timer
-  * `Escape` — Skip logging (or close flyout)
-
-## Running Tests
+### Run Tests
 
 ```powershell
-npm.cmd --workspace=apps/gato test
+npm.cmd run test:all
 ```
 
-## GitHub Repo Structure Note
+### Build Windows Installer & Portable ZIP
 
-This repository currently holds both widgets as npm workspaces under `apps/`. If you'd prefer two separate GitHub repositories (`gato` and `typewriter`), `apps/gato` is self-contained (just copy its contents with its own `package.json` and `.gitignore`).
+Generates high-detail pixel-art icons and outputs `Gatodoro-and-Typewriter-Setup-1.0.0.exe` and `Gatodoro-and-Typewriter-1.0.0-win-portable.zip` into `dist/`:
+
+```powershell
+npm.cmd run package:win
+```
+
+### Project Layout
+
+* `apps/gato` — Gatodoro Electron app + local bridge server
+* `apps/typewriter` — Typewriter Electron app + Markdown/sidecar sync + bridge client
+* `scripts/` — Pixel-art icon generator and Windows packaging script
+* `build/` — Suite installer icon and NSIS shortcut script

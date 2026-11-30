@@ -17,7 +17,7 @@
     return audioCtx;
   }
 
-  function playSquareBeep(freq = 880, durationSec = 0.14) {
+  function playTone(freq = 880, durationSec = 0.14, { type = 'square', volume = 0.09, delaySec = 0 } = {}) {
     if (isMuted) {
       return;
     }
@@ -25,15 +25,15 @@
     if (!ctx) {
       return;
     }
-    const now = ctx.currentTime;
+    const now = ctx.currentTime + delaySec;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'square';
+    osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.09, now + 0.01);
-    gain.gain.setValueAtTime(0.09, now + durationSec - 0.02);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+    gain.gain.setValueAtTime(volume, now + Math.max(0.02, durationSec - 0.02));
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
     osc.connect(gain);
@@ -42,12 +42,28 @@
     osc.stop(now + durationSec);
   }
 
-  function startAlarm(maxDurationMs = 30000) {
+  function playBreakChime() {
+    playTone(523.25, 0.14, { type: 'triangle', volume: 0.08, delaySec: 0 });
+    playTone(659.25, 0.2, { type: 'triangle', volume: 0.08, delaySec: 0.16 });
+  }
+
+  function playUiTick(freq = 1200) {
+    playTone(freq, 0.024, { type: 'triangle', volume: 0.025, delaySec: 0 });
+  }
+
+  function startAlarm(maxDurationMs = 30000, { mode = 'focus' } = {}) {
     stopAlarm();
-    playSquareBeep(880, 0.14);
-    beepInterval = setInterval(() => {
-      playSquareBeep(880, 0.14);
-    }, 500);
+    if (mode === 'break') {
+      playBreakChime();
+      beepInterval = setInterval(() => {
+        playBreakChime();
+      }, 1400);
+    } else {
+      playTone(880, 0.14);
+      beepInterval = setInterval(() => {
+        playTone(880, 0.14);
+      }, 500);
+    }
     if (Number.isFinite(maxDurationMs) && maxDurationMs > 0) {
       autoStopTimer = setTimeout(() => {
         stopAlarm();
@@ -71,6 +87,8 @@
   }
 
   root.GatoAudio = {
+    playBreakChime,
+    playUiTick,
     setMuted,
     startAlarm,
     stopAlarm

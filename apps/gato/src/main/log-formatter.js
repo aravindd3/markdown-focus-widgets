@@ -45,7 +45,7 @@ function sanitizeTaskLabel(task) {
     .replace(/[\r\n]+/g, ' ')
     .replace(/"/g, "'")
     .trim()
-    .slice(0, 24);
+    .slice(0, 80);
 }
 
 /**

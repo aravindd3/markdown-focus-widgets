@@ -8,6 +8,14 @@
   ],
   "scripts": {
     "start:gato": "npm --workspace=apps/gato start",
-    "test:gato": "npm --workspace=apps/gato test"
+    "test:gato": "npm --workspace=apps/gato test",
+    "start:typewriter": "npm --workspace=apps/typewriter start",
+    "test:typewriter": "npm --workspace=apps/typewriter test",
+    "test:all": "npm --workspace=apps/gato test && npm --workspace=apps/typewriter test",
+    "icons": "node scripts/generate-icons.js",
+    "package:win": "node scripts/package-win.js"
+  },
+  "devDependencies": {
+    "electron-builder": "^26.18.0"
   }
 }

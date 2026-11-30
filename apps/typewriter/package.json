@@ -1,0 +1,60 @@
+{
+  "name": "typewriter",
+  "productName": "Typewriter",
+  "version": "1.0.0",
+  "description": "Typewriter — Pixel-art Markdown checklist runner synced with Obsidian",
+  "author": "Gatodoro & Typewriter",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0"
+  },
+  "build": {
+    "appId": "com.productivity.typewriter",
+    "productName": "Typewriter",
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "../../build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "../gato/dist/win-unpacked",
+        "to": "gatodoro"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "artifactName": "Gatodoro-and-Typewriter-Setup-${version}.${ext}",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "menuCategory": "Gatodoro & Typewriter",
+      "shortcutName": "Typewriter",
+      "installerIcon": "../../build/icon.ico",
+      "uninstallerIcon": "../../build/icon.ico",
+      "uninstallDisplayName": "Gatodoro & Typewriter",
+      "include": "../../build/installer.nsh"
+    }
+  }
+}

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ginger">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:;"
+    />
+    <title></title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="widget-root" class="widget-root">
+      <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+      <!-- Paper Carriage Viewport clipped right at the typewriter's black paper slot -->
+      <section id="paper-carriage" class="paper-carriage" hidden>
+        <article id="paper-sheet" class="paper-sheet" aria-live="polite">
+          <header id="paper-header" class="paper-header"></header>
+          <div id="paper-divider" class="paper-divider"></div>
+          <div id="paper-body" class="paper-body"></div>
+          <div id="focus-nav-bar" class="focus-nav-bar" hidden>
+            <button id="focus-prev-btn" class="focus-nav-btn" type="button" title="Previous incomplete task (↑)" aria-label="Previous incomplete task">‹</button>
+            <span id="focus-position-text" class="focus-position-text">1 / 1</span>
+            <button id="focus-next-btn" class="focus-nav-btn" type="button" title="Next incomplete task (↓)" aria-label="Next incomplete task">›</button>
+          </div>
+          <div id="undo-toast" class="undo-toast" hidden>
+            <span id="undo-toast-label">task updated</span>
+            <button id="undo-toast-btn" class="undo-toast-btn" type="button">ctrl+z undo</button>
+          </div>
+          <div id="paper-all-done" class="paper-all-done" hidden>
+            <div>ALL DONE ✓</div>
+            <div id="paper-compliment" class="paper-compliment"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Pixel-Art Typewriter Machine -->
+      <section id="typewriter-machine" class="typewriter-machine">
+        <!-- Top Platen Section (360px wide, dark housing, 320x16 roller, 280x6 slot) -->
+        <div class="top-section-wrap">
+          <div class="carriage-knob carriage-knob-left" aria-hidden="true"></div>
+          <div class="top-section">
+            <div class="roller">
+              <div class="roller-rib"></div>
+            </div>
+            <div class="paper-slot"></div>
+          </div>
+          <div class="carriage-knob carriage-knob-right" aria-hidden="true"></div>
+        </div>
+
+        <!-- Main Body (360px wide, 3px border, 9px 14px 11px padding, 8px gaps) -->
+        <div class="typewriter-body">
+          <!-- Status Bar -->
+          <div class="status-bar">
+            <button
+              id="status-open-btn"
+              class="status-text-btn"
+              type="button"
+              title="Open .md plan file"
+              aria-label="Open Markdown plan file"
+              hidden
+            >
+              open
+            </button>
+            <button
+              id="status-new-btn"
+              class="status-text-btn"
+              type="button"
+              title="Save progress & start a new plan"
+              aria-label="Start a new plan"
+              hidden
+            >
+              new
+            </button>
+            <span id="progress-text" class="progress-text">typewriter</span>
+            <button
+              id="status-add-btn"
+              class="status-text-btn"
+              type="button"
+              title="Add new task (N)"
+              aria-label="Add new task"
+              hidden
+            >
+              + add
+            </button>
+            <button
+              id="mode-toggle-btn"
+              class="status-icon-btn"
+              type="button"
+              title="Show full list (Tab)"
+              aria-label="Show full list"
+              hidden
+            >
+              <svg class="pixel-icon icon-mode-list" viewBox="0 0 10 10" width="10" height="10" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="1" y="1" width="8" height="2" fill="currentColor" />
+                <rect x="1" y="4" width="8" height="2" fill="currentColor" />
+                <rect x="1" y="7" width="8" height="2" fill="currentColor" />
+              </svg>
+              <svg class="pixel-icon icon-mode-focus" viewBox="0 0 10 10" width="10" height="10" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="3" y="2" width="4" height="6" fill="currentColor" />
+                <rect x="2" y="3" width="6" height="4" fill="currentColor" />
+              </svg>
+            </button>
+            <button
+              id="status-gato-btn"
+              class="status-icon-btn status-gato-btn"
+              type="button"
+              title="Open Gatodoro"
+              aria-label="Open Gatodoro"
+            >
+              <svg class="pixel-icon" viewBox="0 0 14 13" width="13" height="12" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="1" y="1" width="2" height="3" fill="var(--ink)" />
+                <rect x="11" y="1" width="2" height="3" fill="var(--ink)" />
+                <rect x="3" y="2" width="2" height="2" fill="var(--ink)" />
+                <rect x="9" y="2" width="2" height="2" fill="var(--ink)" />
+                <rect x="1" y="4" width="12" height="7" fill="var(--ink)" />
+                <rect x="2" y="11" width="10" height="1" fill="var(--ink)" />
+                <rect x="2" y="2" width="1" height="2" fill="var(--accent-bright)" />
+                <rect x="11" y="2" width="1" height="2" fill="var(--accent-bright)" />
+                <rect x="2" y="4" width="10" height="6" fill="var(--accent-bright)" />
+                <rect x="3" y="10" width="8" height="1" fill="var(--accent-bright)" />
+                <rect x="4" y="7" width="6" height="3" fill="var(--cream)" />
+                <rect x="4" y="5" width="1" height="2" fill="var(--ink)" />
+                <rect x="9" y="5" width="1" height="2" fill="var(--ink)" />
+                <rect x="6" y="7" width="2" height="1" fill="var(--accent)" />
+              </svg>
+            </button>
+            <button
+              id="mute-toggle-btn"
+              class="status-icon-btn"
+              type="button"
+              title="Mute sounds"
+              aria-label="Mute sounds"
+            >
+              <svg class="pixel-icon icon-sound-on" viewBox="0 0 10 10" width="10" height="10" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="4" y="1" width="2" height="6" fill="currentColor" />
+                <rect x="6" y="1" width="3" height="2" fill="currentColor" />
+                <rect x="2" y="6" width="4" height="3" fill="currentColor" />
+              </svg>
+              <svg class="pixel-icon icon-sound-off" viewBox="0 0 10 10" width="10" height="10" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="1" y="1" width="2" height="2" fill="currentColor" />
+                <rect x="7" y="1" width="2" height="2" fill="currentColor" />
+                <rect x="3" y="3" width="4" height="4" fill="currentColor" />
+                <rect x="1" y="7" width="2" height="2" fill="currentColor" />
+                <rect x="7" y="7" width="2" height="2" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Idle Input Panel (hidden once a plan is active) -->
+          <div id="idle-panel" class="idle-panel" tabindex="0">
+            <div class="idle-line">
+              <span>type your plan...</span><span class="blink-cursor">|</span>
+            </div>
+            <textarea
+              id="idle-plan-input"
+              class="idle-textarea"
+              spellcheck="false"
+              placeholder="# Plan Title&#10;First task&#10;Second task"
+              aria-label="Type your Markdown plan"
+            ></textarea>
+            <div class="idle-actions-row">
+              <button id="idle-print-btn" class="idle-open-btn is-primary" type="button" hidden>
+                [ print plan ]
+              </button>
+              <button id="idle-open-btn" class="idle-open-btn" type="button">
+                [ open .md ]
+              </button>
+            </div>
+            <div class="idle-subline">
+              drop .md, paste (Ctrl+V), or type + Ctrl+Enter
+            </div>
+            <div id="recent-plans-wrap" class="recent-plans-wrap" hidden>
+              <div class="recent-plans-label">recent plans:</div>
+              <div id="recent-plans-list" class="recent-plans-list"></div>
+            </div>
+            <div id="idle-error" class="idle-error" hidden>couldn't read this plan :(</div>
+          </div>
+
+          <!-- Quick-Add Task Bar (shown when + add or N is pressed during active plan) -->
+          <form id="quick-add-bar" class="quick-add-bar" autocomplete="off" hidden>
+            <input
+              id="quick-add-input"
+              class="quick-add-input"
+              type="text"
+              placeholder="new task... (Enter)"
+              aria-label="New task text"
+            />
+            <select id="quick-add-target" class="quick-add-target" aria-label="Insert position">
+              <option value="end">end</option>
+              <option value="top">top</option>
+            </select>
+            <button id="quick-add-submit" class="quick-add-btn" type="submit">add</button>
+            <button id="quick-add-cancel" class="quick-add-btn is-muted" type="button" title="Cancel (Esc)">✕</button>
+          </form>
+
+          <!-- Decorative Circular Cream Keyboard Keys -->
+          <div id="keyboard-bank" class="keyboard-bank" aria-hidden="true">
+            <div class="key-row">
+              <button class="keycap" type="button" tabindex="-1">1</button>
+              <button class="keycap" type="button" tabindex="-1">2</button>
+              <button class="keycap" type="button" tabindex="-1">3</button>
+              <button class="keycap" type="button" tabindex="-1">4</button>
+              <button class="keycap" type="button" tabindex="-1">5</button>
+              <button class="keycap" type="button" tabindex="-1">6</button>
+              <button class="keycap" type="button" tabindex="-1">7</button>
+              <button class="keycap" type="button" tabindex="-1">8</button>
+              <button class="keycap" type="button" tabindex="-1">9</button>
+              <button class="keycap" type="button" tabindex="-1">0</button>
+            </div>
+            <div class="key-row">
+              <button class="keycap" type="button" tabindex="-1">Q</button>
+              <button class="keycap" type="button" tabindex="-1">W</button>
+              <button class="keycap" type="button" tabindex="-1">E</button>
+              <button class="keycap" type="button" tabindex="-1">R</button>
+              <button class="keycap" type="button" tabindex="-1">T</button>
+              <button class="keycap" type="button" tabindex="-1">U</button>
+              <button class="keycap" type="button" tabindex="-1">I</button>
+              <button class="keycap" type="button" tabindex="-1">O</button>
+              <button class="keycap" type="button" tabindex="-1">P</button>
+            </div>
+            <div class="key-row">
+              <button class="keycap" type="button" tabindex="-1">A</button>
+              <button class="keycap" type="button" tabindex="-1">S</button>
+              <button class="keycap" type="button" tabindex="-1">D</button>
+              <button class="keycap" type="button" tabindex="-1">G</button>
+              <button class="keycap" type="button" tabindex="-1">H</button>
+              <button class="keycap" type="button" tabindex="-1">J</button>
+              <button class="keycap" type="button" tabindex="-1">K</button>
+              <button class="keycap" type="button" tabindex="-1">L</button>
+            </div>
+            <div class="key-row">
+              <button class="keycap" type="button" tabindex="-1">Z</button>
+              <button class="keycap" type="button" tabindex="-1">X</button>
+              <button class="keycap" type="button" tabindex="-1">C</button>
+              <button class="keycap" type="button" tabindex="-1">V</button>
+              <button class="keycap" type="button" tabindex="-1">B</button>
+              <button class="keycap" type="button" tabindex="-1">N</button>
+              <button class="keycap" type="button" tabindex="-1">M</button>
+              <button class="keycap" type="button" tabindex="-1">!</button>
+              <button class="keycap" type="button" tabindex="-1">?</button>
+            </div>
+            <div class="spacebar-row">
+              <button
+                id="theme-orb-left"
+                class="theme-orb-btn"
+                type="button"
+                data-orb-theme="classic"
+                title="Switch theme"
+                aria-label="Switch theme"
+              >
+                <svg class="theme-orb-svg" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+                  <defs>
+                    <clipPath id="orb-clip-left">
+                      <circle cx="16" cy="16" r="13.5" />
+                    </clipPath>
+                  </defs>
+                  <g clip-path="url(#orb-clip-left)">
+                    <rect x="0" y="0" width="32" height="32" class="orb-bg" />
+                    <path
+                      class="orb-wave orb-wave-right"
+                      d="M0,15 Q8,9 16,15 T32,15 T48,15 T64,15 L64,34 L0,34 Z"
+                    />
+                    <path
+                      class="orb-wave orb-wave-left"
+                      d="M0,17 Q8,23 16,17 T32,17 T48,17 T64,17 L64,34 L0,34 Z"
+                    />
+                  </g>
+                  <circle cx="16" cy="16" r="12.6" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.9" />
+                  <circle cx="16" cy="16" r="13.5" fill="none" stroke="var(--border)" stroke-width="2" />
+                </svg>
+              </button>
+              <button class="spacebar" type="button" tabindex="-1"></button>
+              <button
+                id="theme-orb-right"
+                class="theme-orb-btn"
+                type="button"
+                data-orb-theme="midnight"
+                title="Switch theme"
+                aria-label="Switch theme"
+              >
+                <svg class="theme-orb-svg" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+                  <defs>
+                    <clipPath id="orb-clip-right">
+                      <circle cx="16" cy="16" r="13.5" />
+                    </clipPath>
+                  </defs>
+                  <g clip-path="url(#orb-clip-right)">
+                    <rect x="0" y="0" width="32" height="32" class="orb-bg" />
+                    <path
+                      class="orb-wave orb-wave-right"
+                      d="M0,15 Q8,9 16,15 T32,15 T48,15 T64,15 L64,34 L0,34 Z"
+                    />
+                    <path
+                      class="orb-wave orb-wave-left"
+                      d="M0,17 Q8,23 16,17 T32,17 T48,17 T64,17 L64,34 L0,34 Z"
+                    />
+                  </g>
+                  <circle cx="16" cy="16" r="12.6" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.9" />
+                  <circle cx="16" cy="16" r="13.5" fill="none" stroke="var(--border)" stroke-width="2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Completion Popup Modal -->
+      <div id="modal-complete" class="modal-backdrop" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+          <div id="complete-title" class="modal-title">✓ plan complete</div>
+          <div class="modal-text">add a session note?</div>
+          <textarea
+            id="session-note-input"
+            class="modal-textarea"
+            placeholder="what did you learn? what was hard?"
+          ></textarea>
+          <div class="modal-actions">
+            <button id="save-note-btn" class="modal-btn modal-btn-primary" type="button">
+              save + new plan
+            </button>
+            <button id="skip-note-btn" class="modal-btn" type="button">skip</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Abort Confirmation Modal (Ctrl+C) -->
+      <div id="modal-abort" class="modal-backdrop" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="abort-title">
+          <div id="abort-title" class="modal-title is-danger">✕ abort plan?</div>
+          <div class="modal-text">log your progress or delete this plan?</div>
+          <div class="modal-actions">
+            <button id="abort-log-btn" class="modal-btn modal-btn-primary" type="button">
+              log it
+            </button>
+            <button id="abort-discard-btn" class="modal-btn modal-btn-danger" type="button">
+              discard
+            </button>
+            <button id="abort-cancel-btn" class="modal-btn" type="button">cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hide/Show Shortcut Recorder Modal -->
+      <div id="modal-shortcut" class="modal-backdrop" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="shortcut-title">
+          <div id="shortcut-title" class="modal-title">⌨ hide/show shortcut</div>
+          <div class="modal-text">press a key combo (Ctrl or Alt + key):</div>
+          <input
+            id="shortcut-capture-input"
+            class="shortcut-capture-input"
+            type="text"
+            readonly
+            aria-label="Press shortcut key combination"
+          />
+          <div id="shortcut-error" class="shortcut-error" hidden></div>
+          <div class="modal-actions">
+            <button id="shortcut-save-btn" class="modal-btn modal-btn-primary" type="button">
+              save
+            </button>
+            <button id="shortcut-cancel-btn" class="modal-btn" type="button">cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gatodoro Busy Replace Confirmation Modal -->
+      <div id="modal-gato-busy" class="modal-backdrop" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="gato-busy-title">
+          <div id="gato-busy-title" class="modal-title">🐱 gatodoro is busy</div>
+          <div id="gato-busy-text" class="modal-text">replace active timer?</div>
+          <div class="modal-actions">
+            <button id="gato-busy-replace-btn" class="modal-btn modal-btn-primary" type="button">
+              replace timer
+            </button>
+            <button id="gato-busy-cancel-btn" class="modal-btn" type="button">cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gatodoro Pomodoro Done Check-off Prompt -->
+      <div id="modal-gato-done" class="modal-backdrop" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="gato-done-title">
+          <div id="gato-done-title" class="modal-title">🍅 gatodoro done!</div>
+          <div id="gato-done-text" class="modal-text">mark this task complete?</div>
+          <div class="modal-actions">
+            <button id="gato-done-check-btn" class="modal-btn modal-btn-primary" type="button">
+              ✓ check off
+            </button>
+            <button id="gato-done-keep-btn" class="modal-btn" type="button">keep going</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gatodoro Early Finish Prompt -->
+      <div id="modal-gato-early" class="modal-backdrop" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="gato-early-title">
+          <div id="gato-early-title" class="modal-title">🐾 nice! finished early</div>
+          <div id="gato-early-text" class="modal-text">gatodoro still has time left — end its timer too?</div>
+          <div class="modal-actions">
+            <button id="gato-early-log-btn" class="modal-btn modal-btn-primary" type="button">
+              end &amp; log
+            </button>
+            <button id="gato-early-stop-btn" class="modal-btn" type="button">stop timer</button>
+            <button id="gato-early-keep-btn" class="modal-btn" type="button">keep running</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="audio.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -9,7 +9,7 @@
   const MIN_MINUTES = 1;
   const MAX_MINUTES = 180;
   const DEFAULT_MINUTES = 25;
-  const MAX_TASK_LENGTH = 24;
+  const MAX_TASK_LENGTH = 80;
 
   function clampMinutes(rawValue) {
     const num = Number.parseInt(String(rawValue ?? '').trim(), 10);
@@ -26,6 +26,19 @@
       .slice(0, MAX_TASK_LENGTH);
   }
 
+  function normalizeLinkedTask(linkedTask) {
+    if (!linkedTask || typeof linkedTask !== 'object') {
+      return null;
+    }
+    const planPath = typeof linkedTask.planPath === 'string' ? linkedTask.planPath.trim() : '';
+    const taskIndex = Number.isInteger(linkedTask.taskIndex) ? linkedTask.taskIndex : -1;
+    const fullText = typeof linkedTask.fullText === 'string' ? linkedTask.fullText.trim() : '';
+    if (!planPath || taskIndex < 0) {
+      return null;
+    }
+    return { planPath, taskIndex, fullText };
+  }
+
   function formatMMSS(totalMs) {
     const safeSeconds = Math.max(0, Math.ceil(Number(totalMs || 0) / 1000));
     const mins = Math.floor(safeSeconds / 60);
@@ -40,13 +53,23 @@
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
 
-  function createSession(minutes, task, nowMs = Date.now()) {
+  function createSession(minutes, task, nowMs = Date.now(), options = {}) {
     const plannedMinutes = clampMinutes(minutes);
     const plannedMs = plannedMinutes * 60 * 1000;
+    const mode = options?.mode === 'break' ? 'break' : 'focus';
+    const linkedTask = mode === 'focus' ? normalizeLinkedTask(options?.linkedTask) : null;
+    const sessionId =
+      typeof options?.sessionId === 'string' && options.sessionId
+        ? options.sessionId
+        : `${nowMs}-${Math.random().toString(36).slice(2, 8)}`;
+
     return {
+      sessionId,
+      mode,
       plannedMinutes,
       plannedMs,
-      task: sanitizeTaskInput(task),
+      task: mode === 'break' ? 'Break' : sanitizeTaskInput(task),
+      linkedTask,
       startedAtMs: nowMs,
       accumulatedPausedMs: 0,
       pausedAtMs: null
@@ -111,6 +134,7 @@
     formatElapsedMMSS,
     formatMMSS,
     getSessionProgress,
+    normalizeLinkedTask,
     pauseSession,
     resumeSession,
     sanitizeTaskInput

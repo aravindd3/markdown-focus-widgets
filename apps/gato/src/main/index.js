@@ -1,7 +1,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { app, BrowserWindow, Menu, dialog, ipcMain, screen } = require('electron');
-const { loadConfig, saveConfig } = require('./config-store');
+const { app, BrowserWindow, Menu, Tray, dialog, globalShortcut, ipcMain, nativeImage, screen } = require('electron');
+const { createBridgeServer, getBridgeFilePath } = require('./bridge-server');
+const {
+  VALID_THEMES,
+  getTodayFocusCount,
+  incrementTodayStatsInConfig,
+  loadConfig,
+  saveConfig
+} = require('./config-store');
 const { computeFlyoutBounds } = require('./flyout-bounds');
 const { appendLogLine, formatSessionLine, resolveLogFilePath } = require('./log-formatter');
 const { applyMagneticDrag, applyMagneticRelease } = require('./magnetic-snap');
@@ -9,16 +16,131 @@ const { applyMagneticDrag, applyMagneticRelease } = require('./magnetic-snap');
 const WINDOW_WIDTH = 144;
 const WINDOW_HEIGHT = 108;
 const FLYOUT_WIDTH = 212;
-const FLYOUT_HEIGHT = 188;
+const FLYOUT_HEIGHT = 238;
 
 let mainWindow = null;
 let flyoutWindow = null;
+let bridgeServer = null;
+let tray = null;
 let configPath = '';
 let config = null;
 let dragState = null;
 let shakeTimer = null;
 let snapGlideTimer = null;
 let latestFlyoutState = null;
+let registeredToggleShortcut = null;
+
+function getAppIconPath() {
+  const icoPath = path.join(__dirname, '../../assets/icon.ico');
+  const pngPath = path.join(__dirname, '../../assets/icon.png');
+  if (process.platform === 'win32' && fs.existsSync(icoPath)) {
+    return icoPath;
+  }
+  return fs.existsSync(pngPath) ? pngPath : undefined;
+}
+
+function getTrayIconPath() {
+  const trayPath = path.join(__dirname, '../../assets/tray.png');
+  if (fs.existsSync(trayPath)) {
+    return trayPath;
+  }
+  return getAppIconPath();
+}
+
+function isOpenAtLoginEnabled() {
+  try {
+    return Boolean(app.getLoginItemSettings().openAtLogin);
+  } catch {
+    return false;
+  }
+}
+
+function setOpenAtLogin(enabled) {
+  try {
+    if (app.isPackaged) {
+      app.setLoginItemSettings({ openAtLogin: Boolean(enabled) });
+    } else {
+      app.setLoginItemSettings({
+        openAtLogin: Boolean(enabled),
+        path: process.execPath,
+        args: [app.getAppPath()]
+      });
+    }
+  } catch (err) {
+    console.error('Failed updating login item settings:', err);
+  }
+  updateTrayMenu();
+}
+
+function buildTrayMenu() {
+  const visible = Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible());
+  const shortcutLabel = config?.toggleShortcut || 'Ctrl+Alt+G';
+  return Menu.buildFromTemplate([
+    {
+      label: visible ? `Hide Gatodoro (${shortcutLabel})` : `Show Gatodoro (${shortcutLabel})`,
+      click: () => toggleWidgetVisibility()
+    },
+    {
+      label: 'Open Controls',
+      click: () => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          if (!mainWindow.isVisible()) mainWindow.show();
+          mainWindow.focus();
+          showFlyout({ focus: true });
+        }
+      }
+    },
+    { type: 'separator' },
+    {
+      label: 'Start on Windows login',
+      type: 'checkbox',
+      checked: isOpenAtLoginEnabled(),
+      click: (item) => setOpenAtLogin(item.checked)
+    },
+    {
+      label: 'Mute Alarm Sound',
+      type: 'checkbox',
+      checked: Boolean(config?.muted),
+      click: (item) => {
+        persistConfig({ ...config, muted: item.checked });
+      }
+    },
+    {
+      label: 'Reset Window Position',
+      click: () => {
+        if (!mainWindow || mainWindow.isDestroyed()) return;
+        stopSnapGlide();
+        const pos = getDefaultWindowPosition();
+        mainWindow.setPosition(pos.x, pos.y);
+        persistConfig({ ...config, windowBounds: pos });
+        if (!mainWindow.isVisible()) mainWindow.show();
+      }
+    },
+    { type: 'separator' },
+    {
+      label: 'Quit Gatodoro',
+      click: () => app.quit()
+    }
+  ]);
+}
+
+function updateTrayMenu() {
+  if (!tray || tray.isDestroyed()) return;
+  tray.setContextMenu(buildTrayMenu());
+}
+
+function createAppTray() {
+  if (tray && !tray.isDestroyed()) return;
+  const iconPath = getTrayIconPath();
+  if (!iconPath) return;
+  const image = nativeImage.createFromPath(iconPath);
+  if (image.isEmpty()) return;
+
+  tray = new Tray(image);
+  tray.setToolTip('Gatodoro — Pomodoro Widget');
+  tray.on('click', () => toggleWidgetVisibility());
+  updateTrayMenu();
+}
 
 const flyoutCtrl = {
   crtHovered: false,
@@ -52,15 +174,101 @@ function getDefaultWindowPosition() {
   };
 }
 
+function enrichConfig(cfg) {
+  if (!cfg) return cfg;
+  return {
+    ...cfg,
+    todayCount: getTodayFocusCount(cfg)
+  };
+}
+
+function buildBridgeSnapshot() {
+  const base = latestFlyoutState || {
+    state: 'setup',
+    mode: 'focus',
+    remainingText: '25:00',
+    isPaused: false,
+    sessionTask: '',
+    linkedTask: null
+  };
+  return {
+    ...base,
+    theme: config?.theme || 'ginger',
+    todayCount: getTodayFocusCount(config)
+  };
+}
+
 function persistConfig(nextConfig) {
+  const prevTheme = config?.theme;
   config = saveConfig(configPath, nextConfig);
+  const enriched = enrichConfig(config);
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('config:updated', config);
+    mainWindow.webContents.send('config:updated', enriched);
   }
   if (flyoutWindow && !flyoutWindow.isDestroyed()) {
-    flyoutWindow.webContents.send('config:updated', config);
+    flyoutWindow.webContents.send('config:updated', enriched);
   }
-  return config;
+  if (bridgeServer) {
+    if (config.theme !== prevTheme) {
+      bridgeServer.broadcast('theme-changed', { theme: config.theme });
+    }
+    bridgeServer.broadcast('status', buildBridgeSnapshot());
+  }
+  updateTrayMenu();
+  return enriched;
+}
+
+function toggleWidgetVisibility() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return;
+  }
+  if (mainWindow.isVisible()) {
+    hideFlyout();
+    mainWindow.hide();
+    return;
+  }
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function applyToggleShortcut(accelerator) {
+  const candidate = typeof accelerator === 'string' ? accelerator.trim() : '';
+  if (!candidate) {
+    return { ok: false, error: 'Shortcut cannot be empty.' };
+  }
+  if (registeredToggleShortcut === candidate && globalShortcut.isRegistered(candidate)) {
+    return { ok: true, toggleShortcut: candidate };
+  }
+
+  const prev = registeredToggleShortcut;
+  if (prev) {
+    globalShortcut.unregister(prev);
+  }
+
+  let registered = false;
+  try {
+    registered = globalShortcut.register(candidate, toggleWidgetVisibility);
+  } catch {
+    registered = false;
+  }
+
+  if (!registered) {
+    if (prev) {
+      try {
+        globalShortcut.register(prev, toggleWidgetVisibility);
+        registeredToggleShortcut = prev;
+      } catch {
+        registeredToggleShortcut = null;
+      }
+    }
+    return { ok: false, error: `Shortcut "${candidate}" is unavailable or invalid.` };
+  }
+
+  registeredToggleShortcut = candidate;
+  if (config && config.toggleShortcut !== candidate) {
+    persistConfig({ ...config, toggleShortcut: candidate });
+  }
+  return { ok: true, toggleShortcut: candidate };
 }
 
 function getDocumentsDefaultPath(mode) {
@@ -71,8 +279,8 @@ function getDocumentsDefaultPath(mode) {
 async function promptForLogMode(parentWindow) {
   const result = await dialog.showMessageBox(parentWindow, {
     type: 'question',
-    title: 'Gato — Obsidian Log Setup',
-    message: 'Where should Gato log your Pomodoro sessions?',
+    title: 'Gatodoro — Obsidian Log Setup',
+    message: 'Where should Gatodoro log your Pomodoro sessions?',
     detail:
       'Pick a single Markdown note inside your Obsidian vault, or pick your Daily Notes folder to append automatically to YYYY-MM-DD.md.',
     buttons: ['Single Markdown File', 'Daily Notes Folder (YYYY-MM-DD.md)', 'Later'],
@@ -89,14 +297,14 @@ async function promptForLogMode(parentWindow) {
 async function chooseLogTargetFlow(parentWindow, requestedMode) {
   const mode = requestedMode || (await promptForLogMode(parentWindow));
   if (!mode) {
-    return config;
+    return enrichConfig(config);
   }
 
   if (mode === 'file') {
     const defaultPath =
       config?.logTarget?.mode === 'file' ? config.logTarget.path : getDocumentsDefaultPath('file');
     const result = await dialog.showSaveDialog(parentWindow, {
-      title: 'Choose Markdown Log File for Gato',
+      title: 'Choose Markdown Log File for Gatodoro',
       defaultPath,
       buttonLabel: 'Use This File',
       filters: [{ name: 'Markdown', extensions: ['md'] }]
@@ -107,7 +315,7 @@ async function chooseLogTargetFlow(parentWindow, requestedMode) {
         logTarget: { mode: 'file', path: result.filePath }
       });
     }
-    return config;
+    return enrichConfig(config);
   }
 
   if (mode === 'daily-folder') {
@@ -116,7 +324,7 @@ async function chooseLogTargetFlow(parentWindow, requestedMode) {
         ? config.logTarget.path
         : getDocumentsDefaultPath('daily-folder');
     const result = await dialog.showOpenDialog(parentWindow, {
-      title: 'Choose Obsidian Daily Notes Folder for Gato',
+      title: 'Choose Obsidian Daily Notes Folder for Gatodoro',
       defaultPath,
       buttonLabel: 'Use This Folder',
       properties: ['openDirectory', 'createDirectory']
@@ -129,7 +337,7 @@ async function chooseLogTargetFlow(parentWindow, requestedMode) {
     }
   }
 
-  return config;
+  return enrichConfig(config);
 }
 
 function formatLogTargetMenuLabel(logTarget) {
@@ -145,6 +353,9 @@ function showWidgetContextMenu() {
   if (!mainWindow || mainWindow.isDestroyed()) {
     return;
   }
+  const activeTheme = config?.theme || 'ginger';
+  const shortcutLabel = config?.toggleShortcut || 'Ctrl+Alt+G';
+
   const menu = Menu.buildFromTemplate([
     { label: formatLogTargetMenuLabel(config.logTarget), enabled: false },
     { type: 'separator' },
@@ -165,11 +376,61 @@ function showWidgetContextMenu() {
       }
     },
     {
+      label: 'Theme',
+      submenu: [
+        {
+          label: 'Cozy Gato Ginger',
+          type: 'radio',
+          checked: activeTheme === 'ginger',
+          click: () => persistConfig({ ...config, theme: 'ginger' })
+        },
+        {
+          label: 'Classic Red',
+          type: 'radio',
+          checked: activeTheme === 'classic',
+          click: () => persistConfig({ ...config, theme: 'classic' })
+        },
+        {
+          label: 'Midnight AMOLED',
+          type: 'radio',
+          checked: activeTheme === 'midnight',
+          click: () => persistConfig({ ...config, theme: 'midnight' })
+        }
+      ]
+    },
+    {
       label: 'Mute Alarm Sound',
       type: 'checkbox',
       checked: Boolean(config.muted),
       click: (item) => {
         persistConfig({ ...config, muted: item.checked });
+      }
+    },
+    {
+      label: 'Start on Windows login',
+      type: 'checkbox',
+      checked: isOpenAtLoginEnabled(),
+      click: (item) => {
+        setOpenAtLogin(item.checked);
+      }
+    },
+    { type: 'separator' },
+    {
+      label: `Hide Gatodoro (${shortcutLabel})`,
+      click: () => {
+        hideFlyout();
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.hide();
+        }
+      }
+    },
+    {
+      label: 'Set Hide/Show Shortcut...',
+      click: () => {
+        showFlyout({ focus: true });
+        if (flyoutWindow && !flyoutWindow.isDestroyed()) {
+          flyoutWindow.webContents.send('ui:open-shortcut-modal');
+        }
       }
     },
     {
@@ -183,7 +444,7 @@ function showWidgetContextMenu() {
     },
     { type: 'separator' },
     {
-      label: 'Quit Gato',
+      label: 'Quit Gatodoro',
       click: () => app.quit()
     }
   ]);
@@ -261,8 +522,10 @@ function shakeWindowForAlarm() {
 }
 
 function createFramelessWidgetWindow({ width, height, x, y }) {
+  const iconPath = getAppIconPath();
   const win = new BrowserWindow({
-    title: '',
+    title: 'Gatodoro',
+    icon: iconPath,
     width,
     height,
     x,
@@ -346,6 +609,9 @@ function showFlyout({ focus = false } = {}) {
     return;
   }
   clearFlyoutTimers();
+  if (!mainWindow.isVisible()) {
+    mainWindow.show();
+  }
   const mainBounds = mainWindow.getBounds();
   const workArea = screen.getDisplayMatching(mainBounds).workArea;
   const pos = computeFlyoutBounds(
@@ -381,7 +647,7 @@ function createFlyoutWindow() {
       flyoutWindow.webContents.send('flyout:state', latestFlyoutState);
     }
     if (flyoutWindow && !flyoutWindow.isDestroyed()) {
-      flyoutWindow.webContents.send('config:updated', config);
+      flyoutWindow.webContents.send('config:updated', enrichConfig(config));
     }
   });
 
@@ -414,10 +680,14 @@ function createWindow() {
     }
   });
 
+  mainWindow.on('show', updateTrayMenu);
+  mainWindow.on('hide', updateTrayMenu);
+
   mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
 
   const smokeArg = process.argv.find((arg) => arg.startsWith('--smoke-screenshot='));
   const smokeFlyoutArg = process.argv.find((arg) => arg.startsWith('--smoke-flyout='));
+  const skipSetupPrompt = process.argv.includes('--from-bridge');
 
   mainWindow.webContents.once('did-finish-load', async () => {
     if (smokeArg || smokeFlyoutArg) {
@@ -444,7 +714,7 @@ function createWindow() {
       return;
     }
 
-    if (!config.logTarget && mainWindow && !mainWindow.isDestroyed()) {
+    if (!skipSetupPrompt && !config.logTarget && mainWindow && !mainWindow.isDestroyed()) {
       await chooseLogTargetFlow(mainWindow);
     }
   });
@@ -464,12 +734,79 @@ function createWindow() {
   createFlyoutWindow();
 }
 
+async function handleBridgeCommand(cmd) {
+  if (!cmd || typeof cmd !== 'object') {
+    return { ok: false, error: 'Invalid command.' };
+  }
+
+  if (cmd.type === 'set-theme') {
+    if (!VALID_THEMES.has(cmd.theme)) {
+      return { ok: false, error: 'Invalid theme.' };
+    }
+    if (config.theme !== cmd.theme) {
+      persistConfig({ ...config, theme: cmd.theme });
+    }
+    return { ok: true, theme: config.theme };
+  }
+
+  if (cmd.type === 'show-widget') {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      return { ok: false, error: 'Gato window unavailable.' };
+    }
+    if (!mainWindow.isVisible()) {
+      mainWindow.show();
+    }
+    mainWindow.focus();
+    setTimeout(() => {
+      showFlyout({ focus: true });
+    }, 60);
+    return { ok: true };
+  }
+
+  if (cmd.type === 'end-early') {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      return { ok: false, error: 'Gatodoro window unavailable.' };
+    }
+    mainWindow.webContents.send('bridge:command', cmd);
+    return { ok: true };
+  }
+
+  if (cmd.type === 'focus-task') {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      return { ok: false, error: 'Gato window unavailable.' };
+    }
+    const activeState = latestFlyoutState?.state;
+    const isBusy = activeState === 'timer' || activeState === 'alarm';
+    if (isBusy && !cmd.replaceIfActive) {
+      return {
+        ok: false,
+        busy: true,
+        activeTask: latestFlyoutState?.sessionTask || 'Focus Session',
+        remainingText: latestFlyoutState?.remainingText || ''
+      };
+    }
+
+    if (!mainWindow.isVisible()) {
+      mainWindow.show();
+    }
+    mainWindow.webContents.send('bridge:command', cmd);
+    if (!cmd.autoStart) {
+      setTimeout(() => {
+        showFlyout({ focus: true });
+      }, 60);
+    }
+    return { ok: true };
+  }
+
+  return { ok: false, error: 'Unsupported command.' };
+}
+
 function registerIpcHandlers() {
-  ipcMain.handle('config:get', () => config);
+  ipcMain.handle('config:get', () => enrichConfig(config));
 
   ipcMain.handle('config:choose-log-target', async (_event, mode) => {
     if (!mainWindow || mainWindow.isDestroyed()) {
-      return config;
+      return enrichConfig(config);
     }
     return chooseLogTargetFlow(mainWindow, mode);
   });
@@ -478,16 +815,31 @@ function registerIpcHandlers() {
     return persistConfig({ ...config, muted: Boolean(muted) });
   });
 
+  ipcMain.handle('config:set-theme', (_event, theme) => {
+    if (!VALID_THEMES.has(theme)) {
+      return enrichConfig(config);
+    }
+    return persistConfig({ ...config, theme });
+  });
+
+  ipcMain.handle('config:set-toggle-shortcut', (_event, accelerator) => {
+    return applyToggleShortcut(accelerator);
+  });
+
   ipcMain.handle('config:set-last-minutes', (_event, minutes) => {
     const parsed = Number.parseInt(String(minutes ?? '').trim(), 10);
     if (!Number.isFinite(parsed)) {
-      return config;
+      return enrichConfig(config);
     }
     const clamped = Math.max(1, Math.min(180, parsed));
     if (config.lastMinutes === clamped) {
-      return config;
+      return enrichConfig(config);
     }
     return persistConfig({ ...config, lastMinutes: clamped });
+  });
+
+  ipcMain.handle('stats:record-completed-focus', () => {
+    return persistConfig(incrementTodayStatsInConfig(config));
   });
 
   ipcMain.handle('log:append-session', async (_event, session) => {
@@ -517,6 +869,13 @@ function registerIpcHandlers() {
 
   ipcMain.handle('window:shake', () => {
     shakeWindowForAlarm();
+  });
+
+  ipcMain.handle('window:hide', () => {
+    hideFlyout();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.hide();
+    }
   });
 
   ipcMain.on('window:drag-start', () => {
@@ -627,7 +986,6 @@ function registerIpcHandlers() {
       if (flyoutCtrl.openTimer) {
         clearTimeout(flyoutCtrl.openTimer);
       }
-      // Longer dwell while timer runs prevents accidental popups during work
       const delayMs = state === 'timer' ? 420 : 140;
       flyoutCtrl.openTimer = setTimeout(() => {
         flyoutCtrl.openTimer = null;
@@ -688,11 +1046,20 @@ function registerIpcHandlers() {
     if (flyoutWindow && !flyoutWindow.isDestroyed()) {
       flyoutWindow.webContents.send('flyout:state', snapshot);
     }
+    if (bridgeServer) {
+      bridgeServer.broadcast('status', buildBridgeSnapshot());
+    }
   });
 
   ipcMain.on('flyout:action', (_event, action) => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send('flyout:action', action);
+    }
+  });
+
+  ipcMain.on('bridge:emit', (_event, payload) => {
+    if (bridgeServer && payload?.eventName) {
+      bridgeServer.broadcast(payload.eventName, payload.payload || {});
     }
   });
 
@@ -706,17 +1073,46 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
+      if (!mainWindow.isVisible()) mainWindow.show();
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.focus();
     }
   });
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
+    if (process.platform === 'win32') {
+      app.setAppUserModelId('com.productivity.gatodoro');
+    }
     Menu.setApplicationMenu(null);
     configPath = path.join(app.getPath('userData'), 'config.json');
     config = loadConfig(configPath);
     registerIpcHandlers();
     createWindow();
+
+    const isSmoke = process.argv.some((arg) => arg.startsWith('--smoke-'));
+    if (!isSmoke) {
+      createAppTray();
+      applyToggleShortcut(config.toggleShortcut || 'Ctrl+Alt+G');
+      bridgeServer = createBridgeServer({
+        bridgeFilePath: getBridgeFilePath(app.getPath('appData')),
+        getSnapshot: buildBridgeSnapshot,
+        onCommand: handleBridgeCommand
+      });
+      bridgeServer.start().catch((err) => {
+        console.error('Failed to start Gato bridge server:', err);
+      });
+    }
+  });
+
+  app.on('will-quit', () => {
+    globalShortcut.unregisterAll();
+    if (tray && !tray.isDestroyed()) {
+      tray.destroy();
+      tray = null;
+    }
+    if (bridgeServer) {
+      bridgeServer.stop().catch(() => {});
+    }
   });
 
   app.on('window-all-closed', () => {
