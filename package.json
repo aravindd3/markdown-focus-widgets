@@ -2,7 +2,7 @@
   "name": "productivity-app",
   "version": "1.0.0",
   "private": true,
-  "description": "Minimalist pixel-art desktop productivity widgets connected to Obsidian",
+  "description": "Minimalist pixel-art desktop productivity widgets synced with plain Markdown files",
   "workspaces": [
     "apps/*"
   ],

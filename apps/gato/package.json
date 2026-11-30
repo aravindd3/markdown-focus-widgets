@@ -2,7 +2,7 @@
   "name": "gato",
   "productName": "Gatodoro",
   "version": "1.0.0",
-  "description": "Gatodoro (gato + pomodoro) — Pixel-art Cat & CRT Pomodoro timer widget for Obsidian",
+  "description": "Gatodoro (gato + pomodoro) — Pixel-art Cat & CRT Pomodoro timer widget for Markdown notes",
   "author": "Gatodoro & Typewriter",
   "main": "src/main/index.js",
   "scripts": {

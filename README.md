@@ -1,10 +1,10 @@
 # Gatodoro & Typewriter
 
-Two cozy, always-on-top pixel-art desktop widgets for Windows that sync directly with your **Obsidian** Markdown files — and work together seamlessly.
+Two cozy, always-on-top pixel-art desktop widgets for Windows that sync directly with plain **Markdown (`.md`) files** — whether you use **Obsidian, Logseq, VS Code, Typora, iA Writer**, or plain local folders — and work together seamlessly.
 
 ## Meet the Widgets
 
-* **Gatodoro (`gato + pomodoro`)** — A tiny ginger cat at a retro CRT desk with a Pomodoro & break timer (`5m` / `15m` / custom), daily focus counter, gentle alarm, and automatic `#pomodoro` logging to your Obsidian notes.
+* **Gatodoro (`gato + pomodoro`)** — A tiny ginger cat at a retro CRT desk with a Pomodoro & break timer (`5m` / `15m` / custom), daily focus counter, gentle alarm, and automatic `#pomodoro` logging to your Markdown notes.
 * **Typewriter** — A tactile pixel-art checklist runner that turns any Markdown plan (`.md`) into a focused step-by-step sheet. Check off tasks, edit inline, undo with `Ctrl+Z`, and click the **cat icon** on any task to send it straight to Gatodoro for a timed focus sprint.
 
 Both apps share three synced themes (**Cozy Gato Ginger**, **Classic Red**, and **Midnight AMOLED**), snap magnetically to screen edges, and stay out of your taskbar while giving you quick access from the **Windows System Tray**.
@@ -17,8 +17,8 @@ Both apps share three synced themes (**Cozy Gato Ginger**, **Classic Red**, and 
 1. Download **`Gatodoro-and-Typewriter-Setup-1.0.0.exe`** (or the portable **`Gatodoro-and-Typewriter-1.0.0-win-portable.zip`**) from the Releases page — or build it yourself with `npm.cmd run package:win`.
 2. Run the installer (no admin prompt required). It creates Start Menu and Desktop shortcuts for both **Gatodoro** and **Typewriter**.
 3. Open either app:
-   * **Gatodoro** asks where to log your `#pomodoro` sessions (a single `.md` file or your Obsidian Daily Notes folder).
-   * **Typewriter** asks where to keep your plan files (`Documents\Typewriter` or a folder inside your Obsidian vault).
+   * **Gatodoro** asks where to log your `#pomodoro` sessions (a single `.md` file or a daily-notes folder using `YYYY-MM-DD.md`).
+   * **Typewriter** asks where to keep your plan files (`Documents\Typewriter` or any Markdown notes folder).
 
 ### Useful Shortcuts & Tips
 
@@ -28,7 +28,7 @@ Both apps share three synced themes (**Cozy Gato Ginger**, **Classic Red**, and 
 * **`Enter`** — Start timer, stop alarm, or log session.
 * **`Ctrl+C`** — Cancel active timer (`Escape` closes controls or skips logging).
 * **`Ctrl+Alt+G`** — Global shortcut to hide or show Gatodoro anytime (customizable).
-* **Right-click widget or System Tray icon** — Switch themes, change Obsidian log target, mute alarm, toggle **Start on Windows login**, reset position, or quit.
+* **Right-click widget or System Tray icon** — Switch themes, change Markdown log target, mute alarm, toggle **Start on Windows login**, reset position, or quit.
 
 #### Typewriter
 * **Load or write a plan** — Drag & drop a `.md` file, paste Markdown (`Ctrl+V`), click `open`, pick from **Recent Plans**, or type tasks directly and press `Ctrl+Enter`.

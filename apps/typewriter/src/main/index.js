@@ -226,7 +226,7 @@ async function promptForRecordsSetup(parentWindow) {
     title: 'Typewriter — Plan Records Setup',
     message: 'Where should Typewriter store & sync your plan records?',
     detail:
-      'Records include copied/imported .md plans, .progress.json sidecars, completion timestamps, aborted-plan logs, and session notes. Pick Documents\\Typewriter or a folder inside your Obsidian vault.',
+      'Records include copied/imported .md plans, .progress.json sidecars, completion timestamps, aborted-plan logs, and session notes. Pick Documents\\Typewriter or any Markdown notes folder (Obsidian, Logseq, VS Code, etc.).',
     buttons: ['Use Documents\\Typewriter', 'Choose Folder...', 'Later'],
     defaultId: 0,
     cancelId: 2,
@@ -249,7 +249,7 @@ async function promptForRecordsSetup(parentWindow) {
 async function chooseRecordsDirDialog(parentWindow) {
   const defaultPath = config?.recordsDir || app.getPath('documents');
   const result = await dialog.showOpenDialog(parentWindow, {
-    title: 'Choose Records / Obsidian Plans Folder for Typewriter',
+    title: 'Choose Records / Markdown Plans Folder for Typewriter',
     defaultPath,
     buttonLabel: 'Use This Folder',
     properties: ['openDirectory', 'createDirectory']

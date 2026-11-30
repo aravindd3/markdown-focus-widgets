@@ -279,10 +279,10 @@ function getDocumentsDefaultPath(mode) {
 async function promptForLogMode(parentWindow) {
   const result = await dialog.showMessageBox(parentWindow, {
     type: 'question',
-    title: 'Gatodoro — Obsidian Log Setup',
+    title: 'Gatodoro — Markdown Log Setup',
     message: 'Where should Gatodoro log your Pomodoro sessions?',
     detail:
-      'Pick a single Markdown note inside your Obsidian vault, or pick your Daily Notes folder to append automatically to YYYY-MM-DD.md.',
+      'Pick a single Markdown (.md) file or a Daily Notes folder (works with Obsidian, Logseq, VS Code, or any plain .md folder) to append automatically to YYYY-MM-DD.md.',
     buttons: ['Single Markdown File', 'Daily Notes Folder (YYYY-MM-DD.md)', 'Later'],
     defaultId: 0,
     cancelId: 2,
@@ -324,7 +324,7 @@ async function chooseLogTargetFlow(parentWindow, requestedMode) {
         ? config.logTarget.path
         : getDocumentsDefaultPath('daily-folder');
     const result = await dialog.showOpenDialog(parentWindow, {
-      title: 'Choose Obsidian Daily Notes Folder for Gatodoro',
+      title: 'Choose Daily Notes Folder for Gatodoro',
       defaultPath,
       buttonLabel: 'Use This Folder',
       properties: ['openDirectory', 'createDirectory']
@@ -342,7 +342,7 @@ async function chooseLogTargetFlow(parentWindow, requestedMode) {
 
 function formatLogTargetMenuLabel(logTarget) {
   if (!logTarget) {
-    return 'Obsidian Log: Not Set';
+    return 'Markdown Log: Not Set';
   }
   const baseName = path.basename(logTarget.path) || logTarget.path;
   const suffix = logTarget.mode === 'daily-folder' ? ' (Daily Notes)' : ' (File)';
@@ -360,7 +360,7 @@ function showWidgetContextMenu() {
     { label: formatLogTargetMenuLabel(config.logTarget), enabled: false },
     { type: 'separator' },
     {
-      label: 'Choose Obsidian Log File...',
+      label: 'Choose Markdown Log File...',
       click: () => {
         chooseLogTargetFlow(mainWindow, 'file').catch((err) => {
           console.error('Failed choosing log file:', err);

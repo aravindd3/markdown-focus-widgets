@@ -2,7 +2,7 @@
   "name": "typewriter",
   "productName": "Typewriter",
   "version": "1.0.0",
-  "description": "Typewriter — Pixel-art Markdown checklist runner synced with Obsidian",
+  "description": "Typewriter — Pixel-art Markdown checklist runner synced with your notes folder",
   "author": "Gatodoro & Typewriter",
   "main": "src/main/index.js",
   "scripts": {

@@ -49,7 +49,7 @@ function sanitizeTaskLabel(task) {
 }
 
 /**
- * Formats a single Obsidian-compatible Markdown checklist line for a Pomodoro session.
+ * Formats a single Markdown checklist line for a Pomodoro session.
  */
 function formatSessionLine({ completed, timestamp = new Date(), plannedMinutes, elapsedMs, task = '' }) {
   const checkbox = completed ? '[x]' : '[ ]';
@@ -67,7 +67,7 @@ function formatSessionLine({ completed, timestamp = new Date(), plannedMinutes, 
  */
 function resolveLogFilePath(logTarget, date = new Date()) {
   if (!logTarget || typeof logTarget.path !== 'string' || !logTarget.path.trim()) {
-    throw new Error('No Obsidian log destination configured.');
+    throw new Error('No Markdown log destination configured.');
   }
   const targetPath = logTarget.path.trim();
   if (logTarget.mode === 'daily-folder') {
